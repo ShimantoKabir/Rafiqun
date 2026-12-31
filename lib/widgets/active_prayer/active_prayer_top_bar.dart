@@ -19,6 +19,7 @@ class ActivePrayerTopBar extends StatelessWidget {
     required this.accentColor,
     required this.isCalibrating,
     required this.isLowAmbientLight,
+    required this.showRoomLightWarning,
     required this.onExit,
     required this.onCalibrate,
   });
@@ -32,6 +33,7 @@ class ActivePrayerTopBar extends StatelessWidget {
   final Color accentColor;
   final bool isCalibrating;
   final bool isLowAmbientLight;
+  final bool showRoomLightWarning;
   final VoidCallback onExit;
   final VoidCallback onCalibrate;
 
@@ -118,14 +120,16 @@ class ActivePrayerTopBar extends StatelessWidget {
             sample: sample,
             telemetry: telemetry,
           ),
-          const SizedBox(height: 6),
-          ActiveLightWarningStrip(
-            isLowAmbientLight: isLowAmbientLight,
-            message: strings.activeLightWarning(
-              isLow: isLowAmbientLight,
-              lux: sample?.ambientLux ?? 0.0,
+          if (showRoomLightWarning) ...[
+            const SizedBox(height: 6),
+            ActiveLightWarningStrip(
+              isLowAmbientLight: isLowAmbientLight,
+              message: strings.activeLightWarning(
+                isLow: isLowAmbientLight,
+                lux: sample?.ambientLux ?? 0.0,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

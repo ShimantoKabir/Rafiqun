@@ -39,6 +39,42 @@ class SettingsViewModel extends ChangeNotifier {
         _capabilities.appBuildNumber,
       );
 
+  bool get needsProximityPermission =>
+      (!_capabilities.isNativeSupported || _capabilities.hasProximity) &&
+      !_config.useProximity;
+
+  bool get needsLightPermission =>
+      (!_capabilities.isNativeSupported || _capabilities.hasLight) &&
+      !_config.useLight;
+
+  bool get needsCameraOsPermission =>
+      _capabilities.isNativeSupported &&
+      _capabilities.hasFrontCamera &&
+      !_capabilities.cameraPermissionGranted;
+
+  bool get needsCameraToggle =>
+      (!_capabilities.isNativeSupported || _capabilities.hasFrontCamera) &&
+      !_config.useCamera;
+
+  bool get needsCameraPermission =>
+      needsCameraToggle || needsCameraOsPermission;
+
+  bool get needsAnySensorPermission =>
+      needsProximityPermission ||
+      needsLightPermission ||
+      needsCameraPermission;
+
+  bool get needsHighSensitivity =>
+      _config.sensitivity != SensorSensitivity.sensitive;
+
+  bool get showHomeSensorSetupBanner =>
+      needsAnySensorPermission || needsHighSensitivity;
+
+  Future<void> refreshCapabilities() async {
+    _capabilities = await _capabilityProvider.getCapabilities();
+    notifyListeners();
+  }
+
   Future<void> initialize() async {
     _config = await _settingsRepository.loadSensorConfig();
     _language = await _settingsRepository.loadLanguage();

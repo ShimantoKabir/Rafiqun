@@ -66,6 +66,7 @@ class SalahSensorEngine(
     private var useLight: Boolean = true
     private var useCamera: Boolean = true
     private var isRunning: Boolean = false
+    private var isPassiveLightRegistered: Boolean = false
 
     // Latest sensor readings
     private var proximityNear: Boolean = false
@@ -132,6 +133,7 @@ class SalahSensorEngine(
         useLight = enableLight
         useCamera = enableCamera
 
+        isPassiveLightRegistered = false
         stopHardware()
         isRunning = true
 
@@ -171,6 +173,11 @@ class SalahSensorEngine(
             useProximity = enableProximity
             useLight = enableLight
             useCamera = enableCamera
+            if (useLight) {
+                startPassiveLightMonitoringIfIdle()
+            } else {
+                stopPassiveLightMonitoring()
+            }
             return
         }
         start(enableProximity, enableLight, enableCamera)
@@ -179,9 +186,38 @@ class SalahSensorEngine(
     fun stop() {
         isRunning = false
         stopHardware()
+        startPassiveLightMonitoringIfIdle()
+    }
+
+    fun onHostResume() {
+        startPassiveLightMonitoringIfIdle()
+    }
+
+    fun onHostPause() {
+        if (!isRunning) {
+            stopPassiveLightMonitoring()
+        }
+    }
+
+    private fun startPassiveLightMonitoringIfIdle() {
+        if (!isRunning && eventSink != null && useLight && lightSensor != null && !isPassiveLightRegistered) {
+            isPassiveLightRegistered = sensorManager.registerListener(
+                this,
+                lightSensor,
+                SensorManager.SENSOR_DELAY_NORMAL,
+            )
+        }
+    }
+
+    private fun stopPassiveLightMonitoring() {
+        if (isPassiveLightRegistered && lightSensor != null) {
+            sensorManager.unregisterListener(this, lightSensor)
+        }
+        isPassiveLightRegistered = false
     }
 
     private fun stopHardware() {
+        isPassiveLightRegistered = false
         sensorManager.unregisterListener(this)
         stopCameraX()
         stopCamera2Fallback()
@@ -474,10 +510,14 @@ class SalahSensorEngine(
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         eventSink = events
+        startPassiveLightMonitoringIfIdle()
         emitSnapshot()
     }
 
     override fun onCancel(arguments: Any?) {
         eventSink = null
+        if (!isRunning) {
+            stopPassiveLightMonitoring()
+        }
     }
 }

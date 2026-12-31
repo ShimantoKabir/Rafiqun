@@ -29,20 +29,30 @@ class SalahCounterApp extends StatefulWidget {
   State<SalahCounterApp> createState() => _SalahCounterAppState();
 }
 
-class _SalahCounterAppState extends State<SalahCounterApp> {
+class _SalahCounterAppState extends State<SalahCounterApp>
+    with WidgetsBindingObserver {
   late final AppViewModel _viewModel;
   late final bool _ownsViewModel;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ownsViewModel = widget.viewModel == null;
     _viewModel = widget.viewModel ?? AppViewModel();
     unawaited(_viewModel.initialize());
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_viewModel.settings.refreshCapabilities());
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (_ownsViewModel) {
       _viewModel.dispose();
     }

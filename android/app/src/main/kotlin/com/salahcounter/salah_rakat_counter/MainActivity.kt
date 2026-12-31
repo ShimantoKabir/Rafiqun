@@ -102,7 +102,18 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        sensorEngine?.onHostResume()
+    }
+
+    override fun onPause() {
+        sensorEngine?.onHostPause()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        sensorEngine?.onHostPause()
         sensorEngine?.stop()
         sensorEngine = null
         super.onDestroy()

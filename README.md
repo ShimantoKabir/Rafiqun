@@ -23,7 +23,7 @@ Hands-free Flutter prayer companion designed to lie flat in the **center of the 
 
 ## Features
 
-- **5 Daily Fard Prayers**: Fajr (2), Dhuhr (4), Asr (4), Maghrib (3), Isha (4), plus Sunnah, Witr, and Custom Rakat presets.
+- **5 Daily Fard & Extra Prayers**: Fajr (2), Dhuhr (4), Asr (4), Maghrib (3), Isha (4), plus Sunnah (2 & 4), Witr (3 & 1), Tahajjud (2), Nafl (2), Tarawih (2), and Custom Rakat presets.
 - **Glanceable Countdown**: Giant low-glare OLED numbers counting down **Rakat Remaining**, **Sujud Left (This Rakat)**, and **Total Sujud Left**.
 - **Tashahhud Guidance**: Highlights **1st Tashahhud (At-Tahiyyat)** after the 2nd Rakat (for 3+ Rakat prayers) and **Final Tashahhud & Tasleem** upon completion.
 - **Daily 5-Prayer Tracker & History**: Automatically logs completed prayers.

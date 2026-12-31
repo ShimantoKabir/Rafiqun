@@ -62,6 +62,8 @@ class ActivePrayerViewModel extends ChangeNotifier {
       ? 0.0
       : (_session.totalSujudsRemaining / _session.totalSujuds).clamp(0.0, 1.0);
 
+  static const double sufficientAmbientLuxThreshold = 25.0;
+
   bool get isLowAmbientLight {
     final config = _settingsViewModel.config;
     final sample = _latestSample;
@@ -69,8 +71,38 @@ class ActivePrayerViewModel extends ChangeNotifier {
         sample != null &&
         sample.lightEnabled &&
         sample.ambientLux >= 0 &&
-        sample.ambientLux < 25.0;
+        sample.ambientLux < sufficientAmbientLuxThreshold;
   }
+
+  /// True when room lighting has been measured at a sufficient level (>= 25 lux,
+  /// or an already-established open-mat baseline >= 25 lux so temporary Sujud
+  /// shadows never re-show the room-light warning mid-prayer).
+  bool get hasEnoughAmbientLight {
+    final config = _settingsViewModel.config;
+    final sample = _latestSample;
+    if (_isPrayerActive &&
+        config.useLight &&
+        _detector.baselineLux >= sufficientAmbientLuxThreshold) {
+      return true;
+    }
+    if (sample == null) return false;
+    if (config.useLight &&
+        sample.lightEnabled &&
+        !_telemetry.isOccludedInSujud &&
+        sample.ambientLux >= sufficientAmbientLuxThreshold) {
+      return true;
+    }
+    if ((!sample.hasLight || !config.useLight) &&
+        config.useCamera &&
+        sample.cameraEnabled &&
+        !_telemetry.isOccludedInSujud &&
+        sample.cameraLuma >= 45.0) {
+      return true;
+    }
+    return false;
+  }
+
+  bool get shouldShowRoomLightWarning => !hasEnoughAmbientLight;
 
   void syncIdlePrayer(PrayerSpec prayer) {
     if (!_isPrayerActive) {

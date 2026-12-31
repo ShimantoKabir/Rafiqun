@@ -45,11 +45,17 @@ class AppStrings {
       case PrayerPresetId.isha:
         return 'এশা';
       case PrayerPresetId.sunnah2:
-        return 'সুন্নাহ / নফল';
-      case PrayerPresetId.witr3:
-        return 'বিতর';
       case PrayerPresetId.sunnah4:
-        return 'সুন্নাহ ৪';
+        return 'সুন্নাহ';
+      case PrayerPresetId.witr3:
+      case PrayerPresetId.witr1:
+        return 'বিতর';
+      case PrayerPresetId.tahajjud2:
+        return 'তাহাজ্জুদ';
+      case PrayerPresetId.nafl2:
+        return 'নফল';
+      case PrayerPresetId.tarawih2:
+        return 'তারাবীহ';
       case PrayerPresetId.custom:
         return 'কাস্টম';
     }
@@ -73,6 +79,56 @@ class AppStrings {
   String get dailyTrackerSubtitle => isBangla
       ? 'হাত ছাড়াই গণনার জন্য ফোনটি জায়নামাজের ঠিক মাঝখানে রাখুন।'
       : 'Place phone flat in the center of your mat for hands-free countdown.';
+
+  // Home Sensor Permission & High Sensitivity Banner
+  String sensorBannerTitle({
+    required bool needsAnySensor,
+    required bool needsHighSensitivity,
+  }) {
+    if (needsAnySensor && needsHighSensitivity) {
+      return isBangla
+          ? 'সেন্সর অনুমতি ও উচ্চ সংবেদনশীলতা চালু করুন'
+          : 'Enable Sensor Permissions & High Sensitivity';
+    }
+    if (needsAnySensor) {
+      return isBangla
+          ? 'বাকি সেন্সর অনুমতি চালু করুন'
+          : 'Enable Remaining Sensor Permissions';
+    }
+    return isBangla
+        ? 'উচ্চ সংবেদনশীলতা (High) চালু করুন'
+        : 'Enable High Sensor Sensitivity';
+  }
+
+  String get sensorBannerSubtitle => isBangla
+      ? 'সঠিক রাকাত ও সিজদাহ গণনার জন্য নিচের বাকি সেটিংসগুলো চালু করুন:'
+      : 'Complete the remaining setup below for accurate hands-free counting:';
+
+  String get missingProximityLabel => isBangla
+      ? 'প্রক্সিমিটি সেন্সর চালু করুন'
+      : 'Proximity Sensor';
+
+  String get missingLightLabel => isBangla
+      ? 'অ্যাম্বিয়েন্ট লাইট সেন্সর চালু করুন'
+      : 'Ambient Light Sensor';
+
+  String missingCameraLabel({required bool onlyOsPermissionNeeded}) {
+    if (onlyOsPermissionNeeded) {
+      return isBangla
+          ? 'ফ্রন্ট ক্যামেরার অনুমতি দিন'
+          : 'Front Camera Permission';
+    }
+    return isBangla
+        ? 'ফ্রন্ট ক্যামেরা সেন্সর ও অনুমতি চালু করুন'
+        : 'Front Camera Sensor & Permission';
+  }
+
+  String get missingHighSensitivityLabel => isBangla
+      ? 'সংবেদনশীলতা: উচ্চ (High) নির্বাচন করুন'
+      : 'High Sensitivity Profile';
+
+  String get sensorBannerCtaLabel =>
+      isBangla ? 'সেটিংসে গিয়ে চালু করুন' : 'Go to Settings';
 
   // Room-Light Accuracy Warning
   String get lightWarningTitle => isBangla
@@ -103,6 +159,14 @@ class AppStrings {
 
   String get matPlacementTitle =>
       isBangla ? 'জায়নামাজে ফোনের অবস্থান' : 'Prayer Mat Placement';
+
+  String get prayerRecitationsCardTitle => isBangla
+      ? 'নামাজের সূরা ও দোয়াসমূহ (বাংলা অর্থসহ)'
+      : 'Prayer Surahs & Duas (Bangla Meaning)';
+
+  String get prayerRecitationsCardSubtitle => isBangla
+      ? 'ছানা, সূরা ফাতিহা, ছোট সূরা, রুকু-সিজদার তাসবীহ, তাশাহহুদ, দরূদ ও দোয়া'
+      : 'Sana, Al-Fatihah, short Surahs, Ruku/Sujud Tasbih, Tashahhud, Durood & Duas';
 
   String get islamicRulingCardTitle => isBangla
       ? 'শারঈ বিধান ও নামাজের নির্দেশনা'

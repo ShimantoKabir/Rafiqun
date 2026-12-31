@@ -13,6 +13,8 @@ class SensorEngineSettingsCard extends StatelessWidget {
     required this.strings,
     required this.onConfigChanged,
     required this.onRequestCameraPermission,
+    this.highlighted = false,
+    this.sensitivitySectionKey,
   });
 
   final SensorConfig config;
@@ -20,10 +22,15 @@ class SensorEngineSettingsCard extends StatelessWidget {
   final AppStrings strings;
   final ValueChanged<SensorConfig> onConfigChanged;
   final VoidCallback onRequestCameraPermission;
+  final bool highlighted;
+  final Key? sensitivitySectionKey;
 
   @override
   Widget build(BuildContext context) {
     return ModernGlassCard(
+      borderColor:
+          highlighted ? SalahPalette.emeraldBright : SalahPalette.borderSubtle,
+      glowColor: highlighted ? SalahPalette.emerald : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -117,50 +124,56 @@ class SensorEngineSettingsCard extends StatelessWidget {
               ),
             ),
           const Divider(color: SalahPalette.borderSubtle, height: 22),
-          Text(
-            strings.sensitivityProfileTitle,
-            style: const TextStyle(
-              color: SalahPalette.textPrimary,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<SensorSensitivity>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: SensorSensitivity.conservative,
-                  label: Text(
-                    strings.sensitivityStrict,
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
+          Column(
+            key: sensitivitySectionKey,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                strings.sensitivityProfileTitle,
+                style: const TextStyle(
+                  color: SalahPalette.textPrimary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                 ),
-                ButtonSegment(
-                  value: SensorSensitivity.balanced,
-                  label: Text(
-                    strings.sensitivityBalanced,
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
-                ),
-                ButtonSegment(
-                  value: SensorSensitivity.sensitive,
-                  label: Text(
-                    strings.sensitivityHigh,
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
-                ),
-              ],
-              selected: {config.sensitivity},
-              onSelectionChanged: (selection) => onConfigChanged(
-                config.copyWith(sensitivity: selection.first),
               ),
-            ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<SensorSensitivity>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: SensorSensitivity.conservative,
+                      label: Text(
+                        strings.sensitivityStrict,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: SensorSensitivity.balanced,
+                      label: Text(
+                        strings.sensitivityBalanced,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: SensorSensitivity.sensitive,
+                      label: Text(
+                        strings.sensitivityHigh,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
+                  ],
+                  selected: {config.sensitivity},
+                  onSelectionChanged: (selection) => onConfigChanged(
+                    config.copyWith(sensitivity: selection.first),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

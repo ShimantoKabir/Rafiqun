@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,8 +9,12 @@ import 'package:salah_rakat_counter/models/prayer_models.dart';
 import 'package:salah_rakat_counter/services/contracts.dart';
 import 'package:salah_rakat_counter/services/salah_sensor_bridge.dart';
 import 'package:salah_rakat_counter/services/sensor_fusion_detector.dart';
+import 'package:salah_rakat_counter/theme/app_theme.dart';
 import 'package:salah_rakat_counter/view_models/app_view_model.dart';
 import 'package:salah_rakat_counter/widgets/active_prayer/rakat_countdown_dial.dart';
+import 'package:salah_rakat_counter/widgets/home/daily_five_tracker_card.dart';
+import 'package:salah_rakat_counter/widgets/home/prayer_mat_placement_card.dart';
+import 'package:salah_rakat_counter/widgets/home/prayer_selector_section.dart';
 
 class _NoOpWakelock implements IWakelockService {
   bool lastEnabled = false;
@@ -35,6 +41,49 @@ class _RecordingHaptics implements IHapticService {
 
   @override
   void onUndo() {}
+}
+
+class _FakeNativeSensorGateway
+    implements ISensorCapabilityProvider, ISensorStreamGateway {
+  _FakeNativeSensorGateway({this.cameraGranted = false});
+
+  bool cameraGranted;
+  final StreamController<RawSensorSample> _controller =
+      StreamController<RawSensorSample>.broadcast();
+
+  SensorCapabilities get _caps => SensorCapabilities(
+        isNativeSupported: true,
+        hasProximity: true,
+        hasLight: true,
+        hasFrontCamera: true,
+        cameraPermissionGranted: cameraGranted,
+      );
+
+  @override
+  Stream<RawSensorSample> get samples => _controller.stream;
+
+  @override
+  Future<SensorCapabilities> getCapabilities() async => _caps;
+
+  @override
+  Future<bool> requestCameraPermission() async {
+    cameraGranted = true;
+    return true;
+  }
+
+  @override
+  Future<SensorCapabilities> startSensors(SensorConfig config) async => _caps;
+
+  @override
+  Future<SensorCapabilities> updateConfig(SensorConfig config) async => _caps;
+
+  @override
+  Future<void> stopSensors() async {}
+
+  @override
+  Future<void> dispose() async {
+    await _controller.close();
+  }
 }
 
 void main() {
@@ -104,6 +153,28 @@ void main() {
       state = state.recordSujud(source: SujudTriggerSource.sensorFusion);
       expect(state.isComplete, isTrue);
       expect(state.rakatsRemaining, 0);
+    });
+
+    test('1-Rakat Witr completes cleanly in 2 Sujuds without 1st Tashahhud', () {
+      final witr1 = PrayerSpec.byId(PrayerPresetId.witr1);
+      var state = PrayerSessionState.initial(witr1);
+
+      expect(state.rakatsRemaining, 1);
+      expect(state.totalSujudsRemaining, 2);
+      expect(state.currentRakat, 1);
+
+      state = state.recordSujud(source: SujudTriggerSource.sensorFusion);
+      expect(state.isComplete, isFalse);
+      expect(state.rakatsRemaining, 1);
+      expect(state.sujudsRemainingInCurrentRakat, 1);
+      expect(state.postureHint, SalahPostureHint.sitBetweenSujud);
+
+      state = state.recordSujud(source: SujudTriggerSource.sensorFusion);
+      expect(state.isComplete, isTrue);
+      expect(state.rakatsRemaining, 0);
+      expect(state.totalSujudsRemaining, 0);
+      expect(state.isSittingFirstTashahhud, isFalse);
+      expect(state.postureHint, SalahPostureHint.finalTashahhudComplete);
     });
   });
 
@@ -344,6 +415,16 @@ void main() {
     expect(find.byKey(const Key('home_app_version_footer')), findsOneWidget);
     expect(find.byKey(const Key('turn_light_on_warning_card')), findsOneWidget);
     expect(find.byKey(const Key('prayer_mat_real_feet_image')), findsOneWidget);
+    // Verify updated extra prayer chips in Bangla (default)
+    expect(find.text('সুন্নাহ / নফল • 2'), findsNothing);
+    expect(find.text('সুন্নাহ ৪ • 4'), findsNothing);
+    expect(find.text('সুন্নাহ • 2'), findsOneWidget);
+    expect(find.text('সুন্নাহ • 4'), findsOneWidget);
+    expect(find.text('বিতর • 3'), findsOneWidget);
+    expect(find.text('বিতর • 1'), findsOneWidget);
+    expect(find.text('তাহাজ্জুদ • 2'), findsOneWidget);
+    expect(find.text('নফল • 2'), findsOneWidget);
+    expect(find.text('তারাবীহ • 2'), findsOneWidget);
     // Settings moved out of HomeScreen into dedicated SettingsScreen
     expect(find.text('৩-সেন্সর ফিউশন ইঞ্জিন'), findsNothing);
 
@@ -362,10 +443,34 @@ void main() {
     await tester.tap(find.byKey(const Key('close_settings_button')));
     await tester.pumpAndSettle();
     expect(find.text('Daily 5 Fard Tracker'), findsOneWidget);
+    expect(find.text('Sunnah / Nafl • 2'), findsNothing);
+    expect(find.text('Sunnah 4 • 4'), findsNothing);
+    expect(find.text('Sunnah • 2'), findsOneWidget);
+    expect(find.text('Sunnah • 4'), findsOneWidget);
+    expect(find.text('Witr • 3'), findsOneWidget);
+    expect(find.text('Witr • 1'), findsOneWidget);
+    expect(find.text('Tahajjud • 2'), findsOneWidget);
+    expect(find.text('Nafl • 2'), findsOneWidget);
+    expect(find.text('Tarawih • 2'), findsOneWidget);
+
+    // Verify Prayer Mat Placement sits above Daily 5 Fard Tracker
+    final matCardY =
+        tester.getTopLeft(find.byType(PrayerMatPlacementCard)).dy;
+    final trackerCardY =
+        tester.getTopLeft(find.byType(DailyFiveTrackerCard)).dy;
+    expect(matCardY, lessThan(trackerCardY));
 
     // Open dedicated Islamic Ruling & Shariah Guidelines page and verify references
     final rulingCardFinder = find.byKey(const Key('open_islamic_ruling_card'));
-    await tester.ensureVisible(rulingCardFinder);
+    await tester.dragUntilVisible(
+      rulingCardFinder,
+      find.byType(CustomScrollView),
+      const Offset(0, -160),
+    );
+    await tester.pumpAndSettle();
+    // Nudge slightly up so card center is well clear of bottomNavigationBar
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -120));
+    await tester.pumpAndSettle();
     await tester.tap(rulingCardFinder);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('islamic_ruling_screen')), findsOneWidget);
@@ -380,8 +485,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // Select Fajr (2 Rakat / 4 Sujud)
-    await tester.ensureVisible(find.text('Fajr').last);
-    await tester.tap(find.text('Fajr').last);
+    final fajrSelectorTile = find.descendant(
+      of: find.byType(PrayerSelectorSection),
+      matching: find.text('Fajr'),
+    );
+    await tester.ensureVisible(fajrSelectorTile);
+    await tester.tap(fajrSelectorTile);
     await tester.pumpAndSettle();
 
     expect(
@@ -595,6 +704,177 @@ void main() {
       find.textContaining('No completed prayers recorded yet.'),
       findsOneWidget,
     );
+
+    viewModel.dispose();
+  });
+
+  testWidgets(
+      'Home sensor banner shows only missing permissions & High sensitivity, scrolls Settings to section, and hides when all given',
+      (WidgetTester tester) async {
+    // Realistic phone viewport (390x760) so Settings screen scrolls down to the sensor section
+    tester.view.physicalSize = const Size(390, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final fakeGateway = _FakeNativeSensorGateway(cameraGranted: false);
+    final viewModel = AppViewModel(
+      capabilityProvider: fakeGateway,
+      streamGateway: fakeGateway,
+      wakelockService: _NoOpWakelock(),
+      hapticService: _RecordingHaptics(),
+    );
+
+    await tester.pumpWidget(SalahCounterApp(viewModel: viewModel));
+    await tester.pumpAndSettle();
+
+    // 1. Fresh install: Proximity & Light are ON, Camera OS permission is NOT granted, Sensitivity is Balanced
+    final bannerCard = tester.widget<ModernGlassCard>(
+      find.byKey(const Key('home_sensor_permission_banner')),
+    );
+    expect(bannerCard.borderColor, const Color(0xFFF59E0B));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('home_sensor_permission_banner')),
+        matching: find.byIcon(Icons.warning_amber_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('banner_missing_proximity')), findsNothing);
+    expect(find.byKey(const Key('banner_missing_light')), findsNothing);
+    expect(find.byKey(const Key('banner_missing_camera')), findsOneWidget);
+    expect(
+      find.byKey(const Key('banner_missing_high_sensitivity')),
+      findsOneWidget,
+    );
+
+    // 2. Turn off Proximity -> now Proximity also appears as missing
+    await viewModel.settings.updateConfig(
+      viewModel.settings.config.copyWith(useProximity: false),
+      isPrayerActive: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('banner_missing_proximity')), findsOneWidget);
+
+    // 3. Tap CTA on Home banner -> navigates to Settings AND scrolls down to Sensor & Sensitivity section
+    await tester.tap(find.byKey(const Key('sensor_banner_go_to_settings_cta')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings_screen')), findsOneWidget);
+
+    final settingsScrollable = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(const Key('settings_scroll_view')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(settingsScrollable.position.pixels, greaterThan(0));
+
+    // 4. Enable Proximity, grant Camera permission, and select High (উচ্চ) sensitivity
+    await viewModel.settings.updateConfig(
+      viewModel.settings.config.copyWith(
+        useProximity: true,
+        useLight: true,
+        useCamera: true,
+      ),
+      isPrayerActive: false,
+    );
+    await tester.pumpAndSettle();
+
+    final allowCameraBtn = find.text('ক্যামেরা সেন্সরের অনুমতি দিন');
+    await tester.ensureVisible(allowCameraBtn);
+    await tester.tap(allowCameraBtn);
+    await tester.pumpAndSettle();
+
+    final highSensBtn = find.text('উচ্চ');
+    await tester.ensureVisible(highSensBtn);
+    await tester.tap(highSensBtn);
+    await tester.pumpAndSettle();
+
+    // 5. Return to Home -> all 3 sensors + High sensitivity are given, so banner is hidden!
+    await tester.tap(find.byKey(const Key('close_settings_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home_sensor_permission_banner')), findsNothing);
+
+    viewModel.dispose();
+  });
+
+  testWidgets(
+      'Hides room-light warning when enough light is detected and displays Prayer Surahs & Duas with Bangla meaning',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final bridge = SalahSensorBridge();
+    final viewModel = AppViewModel(
+      sensorBridge: bridge,
+      wakelockService: _NoOpWakelock(),
+      hapticService: _RecordingHaptics(),
+    );
+
+    await tester.pumpWidget(SalahCounterApp(viewModel: viewModel));
+    await tester.pumpAndSettle();
+
+    // 1. Low ambient light (12 lux) -> warning card is visible on HomeScreen
+    bridge.emitSimulatedSample(
+      const RawSensorSample(
+        timestampMs: 500,
+        hasLight: true,
+        lightEnabled: true,
+        ambientLux: 12.0,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('turn_light_on_warning_card')), findsOneWidget);
+
+    // 2. Enough ambient light (140 lux) -> warning card hides automatically!
+    bridge.emitSimulatedSample(
+      const RawSensorSample(
+        timestampMs: 900,
+        hasLight: true,
+        lightEnabled: true,
+        ambientLux: 140.0,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('turn_light_on_warning_card')), findsNothing);
+
+    // 3. Open Prayer Surahs & Duas screen and verify Bangla meanings & category filters
+    final recitationsNav = find.byKey(const Key('open_prayer_recitations_card'));
+    await tester.dragUntilVisible(
+      recitationsNav,
+      find.byType(CustomScrollView),
+      const Offset(0, -160),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -120));
+    await tester.pumpAndSettle();
+    await tester.tap(recitationsNav);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('prayer_recitations_screen')), findsOneWidget);
+    expect(find.text('নামাজের সূরা ও দোয়াসমূহ'), findsOneWidget);
+    expect(find.text('বাংলা অর্থ'), findsWidgets);
+    expect(
+      find.textContaining('আল্লাহ সর্বশ্রেষ্ঠ, সবচেয়ে মহান।'),
+      findsOneWidget,
+    );
+
+    // Filter to Surahs only -> Surah Al-Fatihah is first
+    await tester.tap(find.byKey(const Key('recitation_filter_surahs')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('recitation_card_surah_fatihah')), findsOneWidget);
+    expect(
+      find.textContaining('সকল প্রশংসা আল্লাহর জন্য, যিনি বিশ্বজগতের পালনকর্তা।'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('close_prayer_recitations_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('prayer_recitations_screen')), findsNothing);
 
     viewModel.dispose();
   });

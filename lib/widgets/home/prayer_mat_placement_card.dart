@@ -25,12 +25,14 @@ class PrayerMatPlacementCard extends StatelessWidget {
                 size: 19,
               ),
               const SizedBox(width: 8),
-              Text(
-                strings.matPlacementTitle,
-                style: const TextStyle(
-                  color: SalahPalette.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  strings.matPlacementTitle,
+                  style: const TextStyle(
+                    color: SalahPalette.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],

@@ -113,6 +113,8 @@ class ActivePrayerScreen extends StatelessWidget {
                         isCalibrating: activePrayerViewModel.isCalibrating,
                         isLowAmbientLight:
                             activePrayerViewModel.isLowAmbientLight,
+                        showRoomLightWarning:
+                            activePrayerViewModel.shouldShowRoomLightWarning,
                         onExit: activePrayerViewModel.stopPrayerSession,
                         onCalibrate:
                             activePrayerViewModel.recalibrateMatSensors,

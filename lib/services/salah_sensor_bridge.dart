@@ -66,6 +66,7 @@ class SalahSensorBridge
 
   @override
   Future<SensorCapabilities> getCapabilities() async {
+    await _ensureListening();
     try {
       final raw = await _methodChannel
           .invokeMethod<Map<Object?, Object?>>('getCapabilities');
