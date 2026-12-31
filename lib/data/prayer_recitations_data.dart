@@ -23,8 +23,8 @@ class PrayerRecitationsData {
     PrayerRecitationItem(
       id: 'sana',
       kind: RecitationKind.dua,
-      titleBn: 'ছানা (নামাজ শুরুর দোয়া)',
-      titleEn: 'Sanā (Opening Supplication)',
+      titleBn: 'ছানা (সুবহানাকাল্লাহুম্মা)',
+      titleEn: 'Sanā (Subḥānakallāhumma)',
       whenRecitedBn: '১ম রাকাতে তাকবীরে তাহরীমার পর হাত বেঁধে',
       whenRecitedEn: 'In the 1st Rakat right after Takbīratul Iḥrām',
       arabic:
@@ -37,6 +37,27 @@ class PrayerRecitationsData {
           'হে আল্লাহ! আমি আপনার পবিত্রতা ও মহিমা ঘোষণা করছি আপনার প্রশংসার সাথে। আপনার নাম অতি বরকতময়, আপনার মর্যাদা অতি সমুন্নত এবং আপনি ছাড়া কোনো সত্য উপাস্য নেই।',
       englishMeaning:
           'Glory be to You, O Allah, and all praise is Yours. Blessed is Your Name, exalted is Your Majesty, and there is no deity worthy of worship besides You.',
+    ),
+
+    // 3. Dua al-Istiftah (Allahumma ba'id bayni)
+    PrayerRecitationItem(
+      id: 'dua_istiftah_baid',
+      kind: RecitationKind.dua,
+      titleBn: 'দোয়ায়ে ইসতিফতাহ (আল্লাহুম্মা বা‘ইদ বাইনী)',
+      titleEn: 'Du‘ā’ al-Istiftāḥ (Allāhumma bā‘id baynī)',
+      whenRecitedBn: '১ম রাকাতে তাকবীরে তাহরীমার পর (সহীহ বুখারী ৭৪৪ ও মুসলিম ৫৯৮)',
+      whenRecitedEn:
+          'Opening supplication after Takbīratul Iḥrām (Bukhārī 744 & Muslim 598)',
+      arabic:
+          'اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْ خَطَايَايَ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ',
+      pronunciationBn:
+          'আল্লাহুম্মা বা‘ইদ বাইনী ওয়া বাইনা খাতায়াইয়া কামা বা‘আদতা বাইনাল মাশরিকি ওয়াল মাগরিব। আল্লাহুম্মা নাক্কিনী মিনাল খাতায়া কামা ইউনাক্কাস সাওবুল আবয়্যাদু মিনাদ দানাস। আল্লাহুম্মাগসিল খাতায়াইয়া বিল মা-ই ওয়াস সালজি ওয়াল বারাদ।',
+      transliterationEn:
+          'Allāhumma bā‘id baynī wa bayna khaṭāyāya kamā bā‘adta baynal-mashriqi wal-maghrib. Allāhumma naqqinī minal-khaṭāyā kamā yunaqqath-thawbul-abyaḍu minad-danas. Allāhummaghsil khaṭāyāya bil-mā’i wath-thalji wal-barad.',
+      banglaMeaning:
+          'হে আল্লাহ! আমার ও আমার গুনাহসমূহের মাঝে এমন দূরত্ব সৃষ্টি করে দিন, যেমন দূরত্ব আপনি পূর্ব ও পশ্চিমের মাঝে সৃষ্টি করেছেন। হে আল্লাহ! আমাকে গুনাহসমূহ থেকে এমনভাবে পবিত্র করুন, যেমন সাদা কাপড় ময়লা থেকে পরিষ্কার করা হয়। হে আল্লাহ! আমার গুনাহসমূহ পানি, বরফ ও শিশির দ্বারা ধুয়ে পবিত্র করে দিন।',
+      englishMeaning:
+          'O Allah, distance me from my sins just as You have distanced the East from the West. O Allah, purify me of my sins as a white garment is cleansed of dirt. O Allah, wash away my sins with water, snow, and hail.',
     ),
 
     // 3. Ta'awwudh & Tasmiyah
@@ -307,12 +328,12 @@ class PrayerRecitationsData {
           'O Allah, I have wronged myself greatly, and none forgives sins except You. So grant me forgiveness from Yourself and have mercy upon me. Indeed, You are the Oft-Forgiving, the Most Merciful.',
     ),
 
-    // 17. Dua Qunoot (Witr)
+    // 18. Dua Qunoot (Witr - Allahumma inna nasta'inuka)
     PrayerRecitationItem(
       id: 'dua_qunoot',
       kind: RecitationKind.dua,
-      titleBn: 'দোয়ায়ে কুনূত (বিতর নামাজে)',
-      titleEn: 'Du‘ā’ Qunūt (Witr Prayer)',
+      titleBn: 'দোয়ায়ে কুনূত (আল্লাহুম্মা ইন্না নাসতা‘ঈনুকা)',
+      titleEn: 'Du‘ā’ Qunūt (Allāhumma innā nasta‘īnuka)',
       whenRecitedBn: 'বিতর নামাজের শেষ রাকাতে রুকুর আগে',
       whenRecitedEn: 'Recited in the final Rakat of Witr prayer',
       arabic:
@@ -325,6 +346,27 @@ class PrayerRecitationsData {
           'হে আল্লাহ! আমরা আপনারই কাছে সাহায্য চাই ও ক্ষমা প্রার্থনা করি, আপনার প্রতি ঈমান রাখি ও আপনার ওপরই ভরসা করি এবং আপনার উত্তম প্রশংসা করি। আমরা আপনার কৃতজ্ঞতা প্রকাশ করি, অকৃতজ্ঞতা করি না; এবং যে আপনার অবাধ্যতা করে তার সাথে সম্পর্ক ছিন্ন করি ও তাকে পরিত্যাগ করি। হে আল্লাহ! আমরা কেবল আপনারই ইবাদত করি, আপনারই জন্য নামাজ পড়ি ও সিজদাহ করি এবং আপনার দিকেই ধাবিত ও অগ্রসর হই। আমরা আপনার রহমতের আশা করি এবং আপনার শাস্তিকে ভয় করি। নিশ্চয়ই আপনার আযাব অবিশ্বাসীদের ওপর আপতিত হবে।',
       englishMeaning:
           'O Allah, we seek Your help and Your forgiveness; we believe in You, rely upon You, and praise You with all goodness. We thank You and are never ungrateful to You, and we forsake whoever disobeys You. O Allah, You alone we worship, to You we pray and prostrate, and toward You we hasten. We hope for Your mercy and fear Your punishment; truly Your punishment overtakes the disbelievers.',
+    ),
+
+    // 19. Dua Qunoot (Witr - Allahumma ihdini fiman hadayta)
+    PrayerRecitationItem(
+      id: 'dua_qunoot_ihdini',
+      kind: RecitationKind.dua,
+      titleBn: 'দোয়ায়ে কুনূত (আল্লাহুম্মাহদিনী ফীমান হাদাইতা)',
+      titleEn: 'Du‘ā’ Qunūt (Allāhummahdinī fīman hadayta)',
+      whenRecitedBn: 'বিতর নামাজের কুনূতে পঠিত (সুনান আবূ দাউদ ১৪২৫ ও তিরমিযী ৪৬৪)',
+      whenRecitedEn:
+          'Recited in Qunūt of Witr prayer (Abū Dāwūd 1425 & Tirmidhī 464)',
+      arabic:
+          'اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَىٰ عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ',
+      pronunciationBn:
+          'আল্লাহুম্মাহদিনী ফীমান হাদাইতা, ওয়া ‘আফিনী ফীমান ‘আফাইতা, ওয়া তাওয়াল্লানী ফীমান তাওয়াল্লাইতা, ওয়া বারিক লী ফীমা আ‘তাইতা, ওয়া কিনী শাররা মা কাদাইতা; ফাইন্নাকা তাকদী ওয়া লা ইউকদা ‘আলাইকা, ওয়া ইন্নাহু লা ইয়াযিল্লু মাঁও ওয়ালাইতা, ওয়া লা ইয়া‘ইযযু মান ‘আদাইতা; তাবারাকতা রাব্বানা ওয়া তা‘আলাইতা।',
+      transliterationEn:
+          'Allāhummahdinī fīman hadayta, wa ‘āfinī fīman ‘āfayta, wa tawallanī fīman tawallayta, wa bārik lī fīmā a‘ṭayta, wa qinī sharra mā qaḍayta; fa’innaka taqḍī wa lā yuqḍā ‘alayka, wa innahu lā yadhillu man wālayta, wa lā ya‘izzu man ‘ādayta; tabārakta Rabbanā wa ta‘ālayta.',
+      banglaMeaning:
+          'হে আল্লাহ! আপনি যাদের সৎপথ দেখিয়েছেন তাদের সাথে আমাকেও সৎপথ দেখান, যাদের নিরাপত্তা ও সুস্থতা দিয়েছেন তাদের সাথে আমাকেও নিরাপত্তা দিন, যাদের অভিভাবকত্ব গ্রহণ করেছেন তাদের সাথে আমারও অভিভাবক হোন, আমাকে যা দান করেছেন তাতে বরকত দিন এবং আপনি যা ফয়সালা করেছেন তার অকল্যাণ থেকে আমাকে রক্ষা করুন। কেননা আপনিই ফয়সালা করেন, আপনার ওপর কারও ফয়সালা চলে না। আপনি যার বন্ধু হন সে কখনো অপমানিত হয় না, আর আপনি যার শত্রু হন সে কখনো সম্মানিত হতে পারে না। হে আমাদের প্রতিপালক! আপনি অতি বরকতময় ও সুমহান।',
+      englishMeaning:
+          'O Allah, guide me among those You have guided, grant me well-being among those You have granted well-being, take me into Your charge among those You have taken into Your charge, bless me in what You have given, and protect me from the evil of what You have decreed. Surely You decree and none can decree over You. None whom You befriend is ever humiliated, and none whom You oppose is ever honored. Blessed are You, our Lord, and Exalted.',
     ),
 
     // 18. Salam (Tasleem)

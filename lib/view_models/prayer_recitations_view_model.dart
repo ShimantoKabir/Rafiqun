@@ -41,11 +41,23 @@ class PrayerRecitationsViewModel extends ChangeNotifier {
   String toggleLanguageLabel(AppLanguage lang) =>
       lang == AppLanguage.bangla ? 'EN' : 'বাংলা';
 
+  static String _toBanglaDigits(int value) {
+    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    return value
+        .toString()
+        .split('')
+        .map((ch) => bnDigits[int.parse(ch)])
+        .join();
+  }
+
   String filterLabel(RecitationFilter filter, AppLanguage lang) {
     final isBn = lang == AppLanguage.bangla;
+    final totalCount = PrayerRecitationsData.all.length;
     switch (filter) {
       case RecitationFilter.all:
-        return isBn ? 'সব (১৮)' : 'All (18)';
+        return isBn
+            ? 'সব (${_toBanglaDigits(totalCount)})'
+            : 'All ($totalCount)';
       case RecitationFilter.duas:
         return isBn ? 'নামাজের দোয়া ও তাসবীহ' : 'Duas & Tasbih';
       case RecitationFilter.surahs:

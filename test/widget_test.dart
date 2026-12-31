@@ -857,10 +857,31 @@ void main() {
 
     expect(find.byKey(const Key('prayer_recitations_screen')), findsOneWidget);
     expect(find.text('নামাজের সূরা ও দোয়াসমূহ'), findsOneWidget);
+    expect(find.text('সব (২০)'), findsOneWidget);
     expect(find.text('বাংলা অর্থ'), findsWidgets);
     expect(
       find.textContaining('আল্লাহ সর্বশ্রেষ্ঠ, সবচেয়ে মহান।'),
       findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('recitation_card_dua_istiftah_baid')),
+      findsOneWidget,
+    );
+
+    // Filter to Duas & scroll down to verify Allahumma ihdini fiman hadayta
+    await tester.tap(find.byKey(const Key('recitation_filter_duas')));
+    await tester.pumpAndSettle();
+    final qunootIhdiniCard =
+        find.byKey(const Key('recitation_card_dua_qunoot_ihdini'));
+    await tester.scrollUntilVisible(
+      qunootIhdiniCard,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(qunootIhdiniCard, findsOneWidget);
+    expect(
+      find.textContaining('আল্লাহুম্মাহদিনী ফীমান হাদাইতা'),
+      findsWidgets,
     );
 
     // Filter to Surahs only -> Surah Al-Fatihah is first

@@ -95,33 +95,43 @@ class _PrayerRecitationsScreenState extends State<PrayerRecitationsScreen> {
             ],
           ),
           body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _recitationsViewModel.pageSubtitle(lang),
-                  style: const TextStyle(
-                    color: SalahPalette.textSecondary,
-                    fontSize: 12.5,
-                    height: 1.4,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _recitationsViewModel.pageSubtitle(lang),
+                        style: const TextStyle(
+                          color: SalahPalette.textSecondary,
+                          fontSize: 12.5,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      RecitationCategoryFilterBar(
+                        viewModel: _recitationsViewModel,
+                        language: lang,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                RecitationCategoryFilterBar(
-                  viewModel: _recitationsViewModel,
-                  language: lang,
-                ),
-                const SizedBox(height: 16),
-                ...List.generate(items.length, (index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: PrayerRecitationCard(
+                Expanded(
+                  child: ListView.separated(
+                    key: ValueKey(_recitationsViewModel.selectedFilter),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) => PrayerRecitationCard(
                       item: items[index],
                       index: index,
                       language: lang,
                     ),
-                  );
-                }),
+                  ),
+                ),
               ],
             ),
           ),
